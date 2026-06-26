@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caelum Sector — Imperial Aerial Command Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0807;
+  --ink-2:#150d09;
+  --crimson-deep:#2e0808;
+  --crimson:#5c1010;
+  --crimson-bright:#8c1c1c;
+  --crimson-glow:#b8281f;
+  --gold:#c9a13b;
+  --gold-bright:#e9cf80;
+  --gold-dim:#7a601f;
+  --sky:#4d6fa8;
+  --sky-bright:#9bc3ed;
+  --parchment:#e8dcc2;
+  --parchment-dim:#a9988668;
+  --line: rgba(201,161,59,0.28);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(77,111,168,0.18), transparent 55%),
+    radial-gradient(ellipse at 50% 110%, rgba(140,28,28,0.16), transparent 60%),
+    var(--ink);
+  color:var(--parchment);
+  font-family:'Cormorant Garamond', serif;
+  overflow-x:hidden;
+  cursor:default;
+}
+::selection{background:var(--gold-dim);color:var(--ink);}
+::-webkit-scrollbar{width:10px;}
+::-webkit-scrollbar-track{background:var(--ink-2);}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold-dim),var(--sky));border-radius:2px;}
+
+.eyebrow{font-family:'Space Mono', monospace; letter-spacing:0.32em; text-transform:uppercase; font-size:0.7rem; color:var(--gold); opacity:0.85;}
+.display{font-family:'Cinzel Decorative', serif;}
+.cinzel{font-family:'Cinzel', serif;}
+.mono{font-family:'Space Mono', monospace;}
+
+/* ============================================================
+   LOADER
+   ============================================================ */
+#loader{
+  position:fixed; inset:0; z-index:9999;
+  background:radial-gradient(ellipse at center, #0f1420 0%, var(--ink) 75%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  overflow:hidden; transition:opacity .9s ease, visibility .9s ease;
+}
+#loader.hide{opacity:0; visibility:hidden; pointer-events:none;}
+
+/* wind streaks */
+.windstreak{
+  position:absolute; left:-15%; height:1px; width:30%;
+  background:linear-gradient(90deg, transparent, rgba(155,195,237,0.55), transparent);
+  animation:gust linear infinite;
+}
+@keyframes gust{
+  0%{transform:translateX(0) scaleX(0.6); opacity:0;}
+  12%{opacity:0.8;}
+  85%{opacity:0.3;}
+  100%{transform:translateX(420%) scaleX(1.4); opacity:0;}
+}
+
+#featherFieldLoad{position:absolute; inset:0; overflow:hidden;}
+.feather{
+  position:absolute; top:-6%; opacity:0;
+  color:var(--gold-bright);
+  font-size:14px;
+  animation:featherFall linear infinite;
+  filter:drop-shadow(0 0 4px rgba(201,161,59,0.5));
+}
+@keyframes featherFall{
+  0%{opacity:0; transform:translate(0,0) rotate(0deg);}
+  10%{opacity:0.7;}
+  90%{opacity:0.35;}
+  100%{opacity:0; transform:translate(var(--sway,40px), 112vh) rotate(360deg);}
+}
+
+.loader-core{position:relative; z-index:2; display:flex; flex-direction:column; align-items:center;}
+.seal-wrap{position:relative; width:170px; height:170px; margin-bottom:34px;}
+.seal-ring{position:absolute; inset:0; border-radius:50%; border:1px solid var(--line);}
+.seal-ring.r1{animation:spin 15s linear infinite;}
+.seal-ring.r2{inset:14px; animation:spinRev 10.5s linear infinite; border-style:dashed; border-color:rgba(155,195,237,0.4);}
+.seal-ring.r3{inset:28px; animation:spin 7.5s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes spinRev{to{transform:rotate(-360deg);}}
+
+.seal-sweep{position:absolute; inset:4px; border-radius:50%; overflow:hidden;}
+.seal-sweep::before{
+  content:''; position:absolute; inset:0;
+  background:conic-gradient(from 0deg, rgba(155,195,237,0.5), transparent 26%, transparent 100%);
+  animation:radar 2.5s linear infinite; mix-blend-mode:screen;
+}
+@keyframes radar{to{transform:rotate(360deg);}}
+
+.emblem{position:absolute; inset:26px; filter:drop-shadow(0 0 14px rgba(155,195,237,0.5));}
+.emblem path, .emblem circle, .emblem polygon{
+  fill:none; stroke:var(--gold-bright); stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round;
+  stroke-dasharray:300; stroke-dashoffset:300;
+  animation:draw 2.4s ease-out forwards, lineglow 2.8s ease-in-out 2.4s infinite;
+}
+.emblem .skystroke{stroke:var(--sky-bright);}
+.emblem .fillwing{fill:rgba(77,111,168,0.3); stroke:var(--sky-bright);}
+.emblem .d1{animation-delay:.1s, 2.4s;}
+.emblem .d2{animation-delay:.5s, 2.4s;}
+.emblem .d3{animation-delay:.9s, 2.4s;}
+.emblem .d4{animation-delay:1.3s, 2.4s;}
+@keyframes draw{to{stroke-dashoffset:0;}}
+@keyframes lineglow{
+  0%,100%{filter:drop-shadow(0 0 2px rgba(232,207,128,0.4));}
+  50%{filter:drop-shadow(0 0 9px rgba(232,207,128,0.9));}
+}
+.emblem-core{
+  position:absolute; left:50%; top:50%; width:10px; height:10px; border-radius:50%;
+  background:var(--sky-bright); transform:translate(-50%,-50%);
+  box-shadow:0 0 16px 4px rgba(155,195,237,0.8);
+  animation:corePulse 1.8s ease-in-out infinite;
+}
+@keyframes corePulse{0%,100%{opacity:0.6; transform:translate(-50%,-50%) scale(0.8);}50%{opacity:1; transform:translate(-50%,-50%) scale(1.3);}}
+
+.loader-title{font-size:1.05rem; letter-spacing:0.4em; text-transform:uppercase; color:var(--gold-bright); text-align:center; margin-bottom:8px;}
+.loader-sub{font-family:'Space Mono', monospace; font-size:0.68rem; letter-spacing:0.18em; color:var(--parchment-dim); text-align:center; min-height:1.2em;}
+.bar-track{width:260px; height:3px; margin-top:26px; background:rgba(201,161,59,0.15); position:relative; overflow:hidden;}
+.bar-fill{position:absolute; left:0; top:0; bottom:0; width:0%; background:linear-gradient(90deg, var(--sky), var(--gold-bright)); box-shadow:0 0 12px var(--gold); transition:width .1s linear;}
+.bar-pct{font-family:'Space Mono', monospace; font-size:0.65rem; color:var(--gold); margin-top:10px; letter-spacing:0.15em;}
+.scanline{position:absolute; left:0; right:0; height:2px; background:rgba(155,195,237,0.3); filter:blur(1px); animation:scan 3.2s linear infinite; z-index:3; pointer-events:none;}
+@keyframes scan{0%{top:-2%;}100%{top:102%;}}
+
+/* ============================================================
+   MAIN SITE
+   ============================================================ */
+#site{opacity:0; transition:opacity 1.1s ease;}
+#site.show{opacity:1;}
+
+.bg-fx{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+.cloud{
+  position:absolute; border-radius:50%; opacity:0;
+  background:radial-gradient(circle, rgba(155,195,237,0.10), transparent 70%);
+  animation:drift2 linear infinite;
+}
+@keyframes drift2{
+  0%{opacity:0; transform:translateX(-10vw);}
+  10%{opacity:0.5;}
+  90%{opacity:0.3;}
+  100%{opacity:0; transform:translateX(110vw);}
+}
+.spark{
+  position:absolute; bottom:-5%; width:2px; height:2px; border-radius:50%;
+  background:var(--gold-bright); box-shadow:0 0 6px 2px rgba(201,161,59,0.6);
+  opacity:0; animation:rise3 linear infinite;
+}
+@keyframes rise3{
+  0%{opacity:0; transform:translateY(0) translateX(0);}
+  8%{opacity:0.8;}
+  90%{opacity:0.3;}
+  100%{opacity:0; transform:translateY(-115vh) translateX(var(--drift,20px));}
+}
+.vignette{position:fixed; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);}
+.grain{position:fixed; inset:0; z-index:2; pointer-events:none; opacity:0.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* wing divider */
+.wing-divider{width:100%; height:52px; overflow:hidden; position:relative; line-height:0; opacity:0.8;}
+.wing-divider svg{width:200%; height:100%; animation:wingScroll 16s linear infinite;}
+@keyframes wingScroll{to{transform:translateX(-50%);}}
+
+header.topbar{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 5%; backdrop-filter:blur(10px);
+  background:linear-gradient(to bottom, rgba(10,8,7,0.92), rgba(10,8,7,0.55));
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:14px;}
+.brand-mark{width:38px; height:38px; flex:0 0 auto;}
+.brand-mark circle, .brand-mark path, .brand-mark polygon{fill:none; stroke:var(--gold-bright); stroke-width:1.3;}
+.brand-mark .fillwing{fill:rgba(77,111,168,0.4); stroke:var(--sky-bright);}
+.brand-mark{animation:brandSpin 23s linear infinite; transform-origin:center; filter:drop-shadow(0 0 4px rgba(155,195,237,0.5));}
+@keyframes brandSpin{to{transform:rotate(360deg);}}
+.brand-text .t1{font-size:0.95rem; letter-spacing:0.22em; color:var(--gold-bright); font-family:'Cinzel',serif;}
+.brand-text .t2{font-size:0.62rem; letter-spacing:0.18em; color:var(--parchment-dim); font-family:'Space Mono',monospace;}
+nav.links{display:flex; gap:34px;}
+nav.links a{color:var(--parchment); text-decoration:none; font-family:'Space Mono',monospace; font-size:0.68rem; letter-spacing:0.16em; text-transform:uppercase; position:relative; padding-bottom:6px; opacity:0.8; transition:opacity .25s, color .25s;}
+nav.links a::after{content:''; position:absolute; left:0; bottom:0; height:1px; width:0%; background:var(--sky-bright); transition:width .35s ease;}
+nav.links a:hover, nav.links a.active{opacity:1; color:var(--gold-bright);}
+nav.links a:hover::after, nav.links a.active::after{width:100%;}
+.status-pill{display:flex; align-items:center; gap:8px; font-family:'Space Mono',monospace; font-size:0.6rem; letter-spacing:0.14em; color:var(--gold); border:1px solid var(--line); padding:6px 12px; border-radius:20px;}
+.status-dot{width:6px; height:6px; border-radius:50%; background:#5ec98b; box-shadow:0 0 8px #5ec98b; animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.25;}}
+
+main{position:relative; z-index:5;}
+.section{padding:160px 8% 100px; max-width:1280px; margin:0 auto; position:relative;}
+.reveal{opacity:0; transform:translateY(40px); transition:opacity .9s cubic-bezier(.16,.8,.3,1), transform .9s cubic-bezier(.16,.8,.3,1);}
+.reveal.in{opacity:1; transform:translateY(0);}
+
+.hero{padding-top:200px; text-align:left; position:relative;}
+.hero .glyph-bg{position:absolute; right:-60px; top:-40px; width:480px; height:480px; opacity:0.06; pointer-events:none; animation:slowspin 95s linear infinite;}
+@keyframes slowspin{to{transform:rotate(360deg);}}
+.hero h1{font-size:clamp(2.6rem, 5.4vw, 4.6rem); line-height:1.04; font-weight:900; color:var(--parchment); max-width:880px;}
+.hero h1 .accent{color:transparent; background:linear-gradient(100deg, var(--gold-bright), var(--gold), var(--sky-bright)); -webkit-background-clip:text; background-clip:text; background-size:200% auto; animation:shimmer 5s linear infinite;}
+@keyframes shimmer{to{background-position:200% center;}}
+.hero p.lead{margin-top:26px; max-width:680px; font-size:1.18rem; line-height:1.7; color:var(--parchment); font-style:italic; font-weight:400;}
+.hero p.lead2{margin-top:18px; max-width:700px; font-size:1.02rem; line-height:1.85; color:var(--parchment-dim);}
+.stat-strip{display:flex; gap:48px; margin-top:54px; flex-wrap:wrap;}
+.stat-strip .stat{border-left:1px solid var(--line); padding-left:18px;}
+.stat-strip .num{font-family:'Cinzel',serif; font-size:2.1rem; color:var(--gold-bright); font-weight:600;}
+.stat-strip .lbl{font-family:'Space Mono',monospace; font-size:0.62rem; letter-spacing:0.14em; color:var(--parchment-dim); text-transform:uppercase; margin-top:4px;}
+
+.section-head{display:flex; flex-direction:column; gap:10px; margin-bottom:50px;}
+.section-head h2{font-family:'Cinzel',serif; font-size:2.3rem; color:var(--parchment); font-weight:600;}
+.section-head p{max-width:680px; color:var(--parchment-dim); font-size:1.02rem; line-height:1.7;}
+
+.host-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(310px,1fr)); gap:26px;}
+.host-card{
+  position:relative; border:1px solid var(--line); padding:30px 26px 28px;
+  background:linear-gradient(160deg, rgba(77,111,168,0.14), rgba(10,8,7,0.55));
+  overflow:hidden; transition:transform .4s ease, border-color .4s ease, box-shadow .4s ease;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);
+}
+.host-card::before{content:''; position:absolute; inset:0; opacity:0; transition:opacity .5s ease; background:radial-gradient(circle at 80% -10%, rgba(155,195,237,0.2), transparent 60%);}
+.host-card:hover{transform:translateY(-8px); border-color:var(--gold-dim); box-shadow:0 18px 40px -16px rgba(0,0,0,0.6), 0 0 0 1px rgba(155,195,237,0.16);}
+.host-card:hover::before{opacity:1;}
+.host-top{display:flex; align-items:flex-start; justify-content:space-between; gap:14px;}
+.host-icon{width:48px; height:48px; flex:0 0 auto; color:var(--gold-bright); filter:drop-shadow(0 0 6px rgba(155,195,237,0.5)); transition:transform .5s ease;}
+.host-card:hover .host-icon{transform:rotate(-10deg) scale(1.08);}
+.host-tag{font-family:'Space Mono',monospace; font-size:0.6rem; letter-spacing:0.14em; color:var(--gold); border:1px solid var(--line); padding:4px 9px; border-radius:3px; white-space:nowrap;}
+.host-card h3{font-family:'Cinzel',serif; font-size:1.35rem; margin-top:18px; color:var(--parchment); font-weight:600;}
+.host-cmd{font-family:'Space Mono',monospace; font-size:0.62rem; color:var(--sky-bright); letter-spacing:0.1em; margin-top:4px;}
+.host-card p{margin-top:14px; font-size:0.97rem; line-height:1.65; color:var(--parchment-dim);}
+.host-bar{height:1px; background:var(--line); margin:18px 0 14px; position:relative; overflow:hidden;}
+.host-bar i{position:absolute; left:-30%; top:0; bottom:0; width:30%; background:linear-gradient(90deg, transparent, var(--sky-bright), transparent); animation:sweep 3.4s ease-in-out infinite;}
+@keyframes sweep{0%{left:-30%;}100%{left:100%;}}
+.host-foot{display:flex; justify-content:space-between; font-family:'Space Mono',monospace; font-size:0.62rem; color:var(--parchment-dim); letter-spacing:0.08em;}
+
+.comp-wrap{display:grid; grid-template-columns:1.1fr 1fr; gap:60px; align-items:start;}
+@media (max-width:900px){.comp-wrap{grid-template-columns:1fr;}}
+.comp-list{display:flex; flex-direction:column; gap:26px;}
+.comp-row .top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;}
+.comp-row .name{font-family:'Cinzel',serif; font-size:1.02rem; color:var(--parchment); letter-spacing:0.02em;}
+.comp-row .detail{font-family:'Space Mono',monospace; font-size:0.68rem; color:var(--parchment-dim);}
+.comp-row .pct{font-family:'Space Mono',monospace; font-size:1.1rem; color:var(--gold-bright); font-weight:700;}
+.gauge{height:14px; border:1px solid var(--line); position:relative; background:rgba(0,0,0,0.3); overflow:hidden;}
+.gauge .fill{position:absolute; inset:0; width:0%; background:repeating-linear-gradient(45deg, var(--sky) 0 8px, var(--sky-bright) 8px 16px); box-shadow:inset 0 0 0 1px rgba(201,161,59,0.4), 0 0 14px rgba(77,111,168,0.6); transition:width 1.6s cubic-bezier(.16,.8,.3,1);}
+.gauge .fill::after{content:''; position:absolute; inset:0; background:linear-gradient(90deg, transparent 0%, rgba(201,161,59,0.55) 50%, transparent 100%); background-size:200% 100%; animation:gloss 2.4s linear infinite;}
+@keyframes gloss{0%{background-position:200% 0;}100%{background-position:-50% 0;}}
+.gauge .cap{position:absolute; right:0; top:0; bottom:0; width:2px; background:var(--gold-bright); box-shadow:0 0 10px var(--gold-bright); transition:right 1.6s cubic-bezier(.16,.8,.3,1);}
+
+.comp-visual{position:relative; border:1px solid var(--line); padding:34px; min-height:380px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(ellipse at 50% 0%, rgba(77,111,168,0.24), transparent 70%);}
+.host-ring{position:relative; width:230px; height:230px;}
+.host-ring svg{width:100%; height:100%; transform:rotate(-90deg);}
+.host-ring circle{fill:none; stroke-width:10;}
+.host-ring .bgc{stroke:rgba(201,161,59,0.12);}
+.ring-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.ring-center .num{font-family:'Cinzel',serif; font-size:2.2rem; color:var(--gold-bright);}
+.ring-center .lbl{font-family:'Space Mono',monospace; font-size:0.6rem; letter-spacing:0.16em; color:var(--parchment-dim); margin-top:4px;}
+.legend{display:flex; flex-wrap:wrap; gap:14px; margin-top:26px; justify-content:center;}
+.legend .li{display:flex; align-items:center; gap:7px; font-family:'Space Mono',monospace; font-size:0.62rem; color:var(--parchment-dim);}
+.legend .sw{width:9px; height:9px; border-radius:50%;}
+
+footer{text-align:center; padding:60px 8% 50px; border-top:1px solid var(--line); margin-top:60px; font-family:'Space Mono',monospace; font-size:0.65rem; color:var(--parchment-dim); letter-spacing:0.1em;}
+footer .sigil{margin-bottom:14px; opacity:0.6;}
+
+@media (max-width:760px){
+  nav.links{display:none;}
+  .section{padding:140px 6% 80px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOADER ============ -->
+<div id="loader">
+  <div id="windField"></div>
+  <div id="featherFieldLoad"></div>
+  <div class="scanline"></div>
+  <div class="loader-core">
+    <div class="seal-wrap">
+      <div class="seal-ring r1"></div>
+      <div class="seal-ring r2"></div>
+      <div class="seal-ring r3"></div>
+      <div class="seal-sweep"></div>
+      <svg class="emblem" viewBox="0 0 100 100">
+        <circle class="d1 skystroke" cx="50" cy="50" r="40"/>
+        <path class="d2 fillwing" d="M50 30 C40 26 20 30 8 42 C22 42 34 44 50 56 C66 44 78 42 92 42 C80 30 60 26 50 30 Z"/>
+        <path class="d3 skystroke" d="M50 56 L50 80 M40 70 L50 80 L60 70"/>
+        <path class="d4" d="M50 12 L50 22 M22 50 L8 50 M78 50 L92 50"/>
+      </svg>
+      <div class="emblem-core"></div>
+    </div>
+    <div class="loader-title cinzel">CAELUM SECTOR ARCHIVE</div>
+    <div class="loader-sub mono" id="loaderSub">READING THE UPPER WINDS…</div>
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+    <div class="bar-pct mono" id="barPct">00%</div>
+  </div>
+</div>
+
+<!-- ============ MAIN SITE ============ -->
+<div id="site">
+  <div class="bg-fx" id="skyField"></div>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="40"/>
+        <path class="fillwing" d="M50 30 C40 26 20 30 8 42 C22 42 34 44 50 56 C66 44 78 42 92 42 C80 30 60 26 50 30 Z"/>
+        <path d="M50 56 L50 80"/>
+      </svg>
+      <div class="brand-text">
+        <div class="t1">CAELUM SECTOR</div>
+        <div class="t2">HIGH COMMAND // AERIAL FLIGHTS</div>
+      </div>
+    </div>
+    <nav class="links">
+      <a href="#overview" class="active">Overview</a>
+      <a href="#flights">The Flights</a>
+      <a href="#composition">Composition</a>
+    </nav>
+    <div class="status-pill"><span class="status-dot"></span> ARCHIVE ONLINE</div>
+  </header>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section class="section hero" id="overview">
+      <svg class="glyph-bg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="none" stroke="#c9a13b" stroke-width="0.5"/><circle cx="100" cy="100" r="80" fill="none" stroke="#9bc3ed" stroke-width="0.5"/><circle cx="100" cy="100" r="62" fill="none" stroke="#c9a13b" stroke-width="0.5"/><path d="M40 130 C60 90 80 150 100 100 C120 50 140 110 160 70" fill="none" stroke="#9bc3ed" stroke-width="0.5"/></svg>
+      <div class="eyebrow reveal">I. CAELUM SECTOR — DOMINION OF THE SKY</div>
+      <h1 class="display reveal" style="transition-delay:.1s">The Flights of the<br><span class="accent">Golden Wingspan</span></h1>
+      <p class="lead reveal" style="transition-delay:.2s">"Terra holds the ground, Aqua holds the tide — but it is Caelum that holds the omen, for the All-Mother's gaze first falls upon the wings before it falls upon the war."</p>
+      <p class="lead2 reveal" style="transition-delay:.3s">The Beasthuman flyers — harpies, raptor-kin, and winged clans — form the third arm of Imperial warfare. They fight in enormous flocks, disciplined yet terrifying in their speed, organized into five Flights that operate as striking formations rather than occupying armies. No Flight numbers more than 10,000 strong; their strength lies not in mass, but in coordination, velocity, and the terror of an enemy who hears wings before they see them. Below is recorded the full disposition of each Flight, its doctrine, and the standard composition of its warriors, as catalogued by the Office of the High Skywarden of Caelum.</p>
+      <div class="stat-strip reveal" style="transition-delay:.4s">
+        <div class="stat"><div class="num" data-count="5">0</div><div class="lbl">Active Flights</div></div>
+        <div class="stat"><div class="num" data-count="10" data-suffix="k">0</div><div class="lbl">Max. Warriors / Flight</div></div>
+        <div class="stat"><div class="num" data-count="1" data-suffix="">0</div><div class="lbl">High Skywarden</div></div>
+        <div class="stat"><div class="num" data-count="3">0</div><div class="lbl">Founding Winged Clans</div></div>
+      </div>
+    </section>
+
+    <div class="wing-divider">
+      <svg viewBox="0 0 1600 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 40 C 60 10, 120 10, 180 40 C 220 18, 260 18, 300 40 C 360 10, 420 10, 480 40 C 520 18, 560 18, 600 40 C 660 10, 720 10, 780 40 C 820 18, 860 18, 900 40 C 960 10, 1020 10, 1080 40 C 1120 18, 1160 18, 1200 40 C 1260 10, 1320 10, 1380 40 C 1420 18, 1460 18, 1500 40 C 1540 24, 1570 24, 1600 40" fill="none" stroke="rgba(155,195,237,0.4)" stroke-width="1.5"/>
+        <path d="M800 40 C 860 10, 920 10, 980 40 C 1020 18, 1060 18, 1100 40 C 1160 10, 1220 10, 1280 40 C 1320 18, 1360 18, 1400 40 C 1460 10, 1520 10, 1580 40 C 1620 18, 1660 18, 1700 40 C 1760 10, 1820 10, 1880 40 C 1920 18, 1960 18, 2000 40 C 2060 10, 2120 10, 2180 40 C 2220 18, 2260 18, 2300 40 C 2340 24, 2370 24, 2400 40" fill="none" stroke="rgba(155,195,237,0.4)" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <!-- FLIGHTS -->
+    <section class="section" id="flights">
+      <div class="section-head reveal">
+        <div class="eyebrow">II. ORDER OF BATTLE</div>
+        <h2 class="cinzel">The Five Flights</h2>
+        <p>Striking formations, not occupying armies — each Flight a flock bound by a single doctrine and a single wingbeat.</p>
+      </div>
+
+      <div class="host-grid">
+
+        <div class="host-card reveal">
+          <div class="host-top">
+            <svg class="host-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="24" cy="14" r="6"/><path d="M24 20 L24 30 M8 16 Q16 8 24 14 Q32 8 40 16M14 38 Q24 30 34 38"/></svg>
+            <span class="host-tag mono">SCOUTS &amp; MESSENGERS</span>
+          </div>
+          <h3>The Dawnflight</h3>
+          <div class="host-cmd mono">DOCTRINE: LONG-RANGE ENDURANCE</div>
+          <p>Elite scouts and messengers, famed for endurance across vast distances. Where the Dawnflight passes overhead, the Empire already knows what lies beyond the horizon.</p>
+          <div class="host-bar"><i></i></div>
+          <div class="host-foot"><span>ROLE: RECONNAISSANCE</span><span>STRENGTH: ~9,000</span></div>
+        </div>
+
+        <div class="host-card reveal">
+          <div class="host-top">
+            <svg class="host-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 6 L8 26 L18 26 L12 42 L36 18 L24 18 Z"/><path d="M28 14 L40 14 M34 8 L34 20"/></svg>
+            <span class="host-tag mono">HEAVY SHOCK</span>
+          </div>
+          <h3>The Stormflight</h3>
+          <div class="host-cmd mono">DOCTRINE: THUNDEROUS DIVE</div>
+          <p>Thunder-wielders and heavy shock troops who dive into enemy ranks like falling lightning. The Stormflight does not harass a formation — it shatters it.</p>
+          <div class="host-bar"><i></i></div>
+          <div class="host-foot"><span>ROLE: AERIAL SHOCK</span><span>STRENGTH: ~10,000</span></div>
+        </div>
+
+        <div class="host-card reveal">
+          <div class="host-top">
+            <svg class="host-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 36 Q24 6 38 36 Q24 28 10 36 Z"/><path d="M14 38 L34 38 M18 42 L30 42"/></svg>
+            <span class="host-tag mono">RAIDERS &amp; HARASSERS</span>
+          </div>
+          <h3>The Ashflight</h3>
+          <div class="host-cmd mono">DOCTRINE: SCORCHED SUPPLY</div>
+          <p>Harassers and raiders disrupting supply lines and burning encampments. By the time the smoke is seen, the Ashflight is already three valleys away.</p>
+          <div class="host-bar"><i></i></div>
+          <div class="host-foot"><span>ROLE: DISRUPTION RAID</span><span>STRENGTH: ~8,000</span></div>
+        </div>
+
+        <div class="host-card reveal">
+          <div class="host-top">
+            <svg class="host-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="24" cy="24" r="16" stroke-dasharray="3 4"/><circle cx="24" cy="24" r="4"/></svg>
+            <span class="host-tag mono">STEALTH STRIKE</span>
+          </div>
+          <h3>The Nightflight</h3>
+          <div class="host-cmd mono">DOCTRINE: MOONLIT AMBUSH</div>
+          <p>Stealth fliers striking under moonlight, often paired with the Obsidian Host on the ground below. They are a rumor until the moment they are a wound.</p>
+          <div class="host-bar"><i></i></div>
+          <div class="host-foot"><span>ROLE: NIGHT OPERATIONS</span><span>STRENGTH: ~7,000</span></div>
+        </div>
+
+        <div class="host-card reveal">
+          <div class="host-top">
+            <svg class="host-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="24" cy="24" r="10"/><path d="M24 4 L24 12 M24 36 L24 44 M4 24 L12 24 M36 24 L44 24 M10 10 L15 15 M38 10 L33 15 M10 38 L15 33 M38 38 L33 33"/></svg>
+            <span class="host-tag mono">CEREMONIAL GUARD</span>
+          </div>
+          <h3>The Sunflight</h3>
+          <div class="host-cmd mono">DOCTRINE: RADIANT VIGIL</div>
+          <p>Ceremonial guardians of the Emperor himself, radiant with gold-tipped wings. Rarely committed to open war, but utterly without peer should the Shahanshah ever require it.</p>
+          <div class="host-bar"><i></i></div>
+          <div class="host-foot"><span>ROLE: IMPERIAL ESCORT</span><span>STRENGTH: ~6,000</span></div>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="wing-divider">
+      <svg viewBox="0 0 1600 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 24 C 60 50, 120 50, 180 24 C 220 42, 260 42, 300 24 C 360 50, 420 50, 480 24 C 520 42, 560 42, 600 24 C 660 50, 720 50, 780 24 C 820 42, 860 42, 900 24 C 960 50, 1020 50, 1080 24 C 1120 42, 1160 42, 1200 24 C 1260 50, 1320 50, 1380 24 C 1420 42, 1460 42, 1500 24 C 1540 32, 1570 32, 1600 24" fill="none" stroke="rgba(201,161,59,0.3)" stroke-width="1.5"/>
+        <path d="M800 24 C 860 50, 920 50, 980 24 C 1020 42, 1060 42, 1100 24 C 1160 50, 1220 50, 1280 24 C 1320 42, 1360 42, 1400 24 C 1460 50, 1520 50, 1580 24 C 1620 42, 1660 42, 1700 24 C 1760 50, 1820 50, 1880 24 C 1920 42, 1960 42, 2000 24 C 2060 50, 2120 50, 2180 24 C 2220 42, 2260 42, 2300 24 C 2340 32, 2370 32, 2400 24" fill="none" stroke="rgba(201,161,59,0.3)" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <!-- COMPOSITION -->
+    <section class="section" id="composition">
+      <div class="section-head reveal">
+        <div class="eyebrow">III. STANDARD DISPOSITION</div>
+        <h2 class="cinzel">Composition of the Average Flight</h2>
+        <p>Every Flight of the Caelum Sector fields between 5,000 and 10,000 warriors, drawn together in the following proportions, as catalogued for campaign logistics and aerial doctrine.</p>
+      </div>
+
+      <div class="comp-wrap">
+        <div class="comp-list">
+
+          <div class="comp-row reveal">
+            <div class="top">
+              <div><div class="name cinzel">Aerial Lancers</div><div class="detail mono">DIVE-STRIKERS WITH SPEARS, PIKES, OR TALONS</div></div>
+              <div class="pct"><span class="count" data-target="45">0</span>%</div>
+            </div>
+            <div class="gauge" data-pct="45"><div class="fill"></div><div class="cap"></div></div>
+          </div>
+
+          <div class="comp-row reveal">
+            <div class="top">
+              <div><div class="name cinzel">Aerial Skirmishers</div><div class="detail mono">JAVELINS · BOWS · SLINGS · LIGHTNING-CALLERS</div></div>
+              <div class="pct"><span class="count" data-target="25">0</span>%</div>
+            </div>
+            <div class="gauge" data-pct="25"><div class="fill"></div><div class="cap"></div></div>
+          </div>
+
+          <div class="comp-row reveal">
+            <div class="top">
+              <div><div class="name cinzel">Heavy Fliers</div><div class="detail mono">GRYPHON-RIDERS · GIANT BATS · WAR-EAGLES</div></div>
+              <div class="pct"><span class="count" data-target="20">0</span>%</div>
+            </div>
+            <div class="gauge" data-pct="20"><div class="fill"></div><div class="cap"></div></div>
+          </div>
+
+          <div class="comp-row reveal">
+            <div class="top">
+              <div><div class="name cinzel">Specialists</div><div class="detail mono">WIND-PRIESTS · MESSENGERS · STORM-WEAVERS · SCOUTS</div></div>
+              <div class="pct"><span class="count" data-target="10">0</span>%</div>
+            </div>
+            <div class="gauge" data-pct="10"><div class="fill"></div><div class="cap"></div></div>
+          </div>
+
+        </div>
+
+        <div class="comp-visual reveal">
+          <div class="host-ring">
+            <svg viewBox="0 0 230 230">
+              <circle class="bgc" cx="115" cy="115" r="100"></circle>
+              <circle id="ringLancers" cx="115" cy="115" r="100" stroke="#4d6fa8" stroke-dasharray="628" stroke-dashoffset="628"></circle>
+              <circle id="ringSkirm" cx="115" cy="115" r="100" stroke="#9bc3ed" stroke-dasharray="628" stroke-dashoffset="628"></circle>
+              <circle id="ringHeavy" cx="115" cy="115" r="100" stroke="#c9a13b" stroke-dasharray="628" stroke-dashoffset="628"></circle>
+              <circle id="ringSpec" cx="115" cy="115" r="100" stroke="#e9cf80" stroke-dasharray="628" stroke-dashoffset="628"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="num">~7.5K</div>
+              <div class="lbl mono">AVG. STRENGTH</div>
+            </div>
+          </div>
+          <div class="legend">
+            <div class="li"><span class="sw" style="background:#4d6fa8"></span>Lancers 45%</div>
+            <div class="li"><span class="sw" style="background:#9bc3ed"></span>Skirmishers 25%</div>
+            <div class="li"><span class="sw" style="background:#c9a13b"></span>Heavy Fliers 20%</div>
+            <div class="li"><span class="sw" style="background:#e9cf80"></span>Specialists 10%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="sigil">✦</div>
+    OFFICE OF THE HIGH SKYWARDEN OF CAELUM &nbsp;·&nbsp; ARCHIVE COMPILED UNDER SEAL OF THE DĪVĀN-I-SHA &nbsp;·&nbsp; YEAR 1080 OF THE DIVINE MOTHER'S CALENDAR
+  </footer>
+</div>
+
+<script>
+/* ---------- LOADER: wind streaks ---------- */
+const windField = document.getElementById('windField');
+for(let i=0;i<10;i++){
+  const w = document.createElement('div');
+  w.className='windstreak';
+  w.style.top = (6+Math.random()*88)+'%';
+  w.style.animationDuration = (2.5+Math.random()*2.5)+'s';
+  w.style.animationDelay = (Math.random()*4)+'s';
+  windField.appendChild(w);
+}
+
+/* ---------- LOADER: falling feathers ---------- */
+const featherChars = ["⌐","≈","⤳","⟆","✦","ᛟ"];
+const featherFieldLoad = document.getElementById('featherFieldLoad');
+for(let i=0;i<22;i++){
+  const f = document.createElement('div');
+  f.className='feather';
+  f.textContent = featherChars[Math.floor(Math.random()*featherChars.length)];
+  f.style.left = Math.random()*100+'%';
+  f.style.fontSize = (8+Math.random()*10)+'px';
+  f.style.setProperty('--sway', (Math.random()*80-40)+'px');
+  f.style.animationDuration = (5+Math.random()*5)+'s';
+  f.style.animationDelay = (Math.random()*6)+'s';
+  featherFieldLoad.appendChild(f);
+}
+
+/* ---------- LOADER: progress + messages ---------- */
+const messages = [
+  "READING THE UPPER WINDS…",
+  "VERIFYING WING-SEAL…",
+  "DECRYPTING FLIGHT DOSSIERS…",
+  "ALIGNING FLOCK FORMATIONS…",
+  "CALIBRATING STORM-RELAY…",
+  "ACCESS GRANTED."
+];
+const barFill = document.getElementById('barFill');
+const barPct = document.getElementById('barPct');
+const loaderSub = document.getElementById('loaderSub');
+const DURATION = 5000;
+let start = null;
+function tick(ts){
+  if(!start) start = ts;
+  const elapsed = ts-start;
+  const pct = Math.min(100, (elapsed/DURATION)*100);
+  barFill.style.width = pct+'%';
+  barPct.textContent = String(Math.floor(pct)).padStart(2,'0')+'%';
+  const msgIdx = Math.min(messages.length-1, Math.floor((pct/100)*(messages.length-1)));
+  loaderSub.textContent = messages[msgIdx];
+  if(elapsed < DURATION){
+    requestAnimationFrame(tick);
+  } else {
+    finishLoad();
+  }
+}
+requestAnimationFrame(tick);
+
+function finishLoad(){
+  const loader = document.getElementById('loader');
+  const site = document.getElementById('site');
+  loader.classList.add('hide');
+  site.classList.add('show');
+  setTimeout(()=>{ loader.style.display='none'; revealOnLoad(); }, 950);
+}
+
+/* ---------- Sky field (main site): clouds + sparks ---------- */
+const skyField = document.getElementById('skyField');
+for(let i=0;i<10;i++){
+  const c = document.createElement('div');
+  c.className='cloud';
+  const size = 120+Math.random()*220;
+  c.style.width = size+'px';
+  c.style.height = (size*0.5)+'px';
+  c.style.top = (Math.random()*70)+'%';
+  c.style.animationDuration = (40+Math.random()*40)+'s';
+  c.style.animationDelay = (Math.random()*30)+'s';
+  skyField.appendChild(c);
+}
+for(let i=0;i<26;i++){
+  const s = document.createElement('div');
+  s.className='spark';
+  s.style.left = Math.random()*100+'%';
+  s.style.setProperty('--drift', (Math.random()*60-30)+'px');
+  s.style.animationDuration = (10+Math.random()*10)+'s';
+  s.style.animationDelay = (Math.random()*12)+'s';
+  skyField.appendChild(s);
+}
+
+/* ---------- Scroll reveal ---------- */
+function revealOnLoad(){
+  const items = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        en.target.classList.add('in');
+        obs.unobserve(en.target);
+      }
+    });
+  }, {threshold:0.15});
+  items.forEach(it=>obs.observe(it));
+}
+
+/* ---------- Composition bars + counters + ring ---------- */
+const gauges = document.querySelectorAll('.gauge');
+const ringMap = {45:'ringLancers',25:'ringSkirm',20:'ringHeavy',10:'ringSpec'};
+const compObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      animateComposition();
+      compObserver.disconnect();
+    }
+  });
+}, {threshold:0.3});
+const compSection = document.getElementById('composition');
+if(compSection) compObserver.observe(compSection);
+
+function animateComposition(){
+  gauges.forEach(g=>{
+    const pct = parseFloat(g.dataset.pct);
+    requestAnimationFrame(()=>{
+      g.querySelector('.fill').style.width = pct+'%';
+      g.querySelector('.cap').style.right = (100-pct)+'%';
+    });
+  });
+  document.querySelectorAll('.count').forEach(c=>{
+    const target = parseFloat(c.dataset.target);
+    let cur = 0;
+    const step = Math.max(target/40,0.4);
+    const iv = setInterval(()=>{
+      cur += step;
+      if(cur>=target){cur=target; clearInterval(iv);}
+      c.textContent = Math.round(cur);
+    },28);
+  });
+  const circ = 628.3;
+  let acc = 0;
+  [45,25,20,10].forEach(pct=>{
+    const id = ringMap[pct];
+    const el = document.getElementById(id);
+    const len = (pct/100)*circ;
+    el.style.strokeDasharray = len+' '+(circ-len);
+    el.style.strokeDashoffset = -acc;
+    el.style.transition = 'stroke-dashoffset 1.2s ease, stroke-dasharray 1.2s ease';
+    acc += len;
+  });
+}
+
+/* ---------- Hero stat counters ---------- */
+window.addEventListener('load', ()=>{
+  document.querySelectorAll('.stat-strip .num').forEach(n=>{
+    const target = parseFloat(n.dataset.count);
+    const suffix = n.dataset.suffix||'';
+    let cur=0; const step=Math.max(target/30,1);
+    setTimeout(()=>{
+      const iv=setInterval(()=>{
+        cur+=step;
+        if(cur>=target){cur=target;clearInterval(iv);}
+        n.textContent = Math.round(cur)+suffix;
+      },35);
+    }, 1200);
+  });
+});
+
+/* ---------- Nav active state on scroll ---------- */
+const sections = document.querySelectorAll('main .section');
+const navLinks = document.querySelectorAll('nav.links a');
+window.addEventListener('scroll', ()=>{
+  let current = sections[0]?.id;
+  sections.forEach(sec=>{
+    if(window.scrollY + 140 >= sec.offsetTop) current = sec.id;
+  });
+  navLinks.forEach(a=>{
+    a.classList.toggle('active', a.getAttribute('href') === '#'+current);
+  });
+});
+</script>
+</body>
+</html>
